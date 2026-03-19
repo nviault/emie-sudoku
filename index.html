@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Kawaii - Ergo & Psychomot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sudoku des Animaux Kawaii</h1>
+            <p>Remplis la grille pour qu'il n'y ait qu'un seul exemplaire de chaque animal par ligne, colonne et bloc !</p>
+        </header>
+
+        <main>
+            <div id="sudoku-grid" class="sudoku-grid"></div>
+
+            <div class="controls">
+                <div class="difficulty">
+                  <label for="difficulty-select">Difficulté :</label>
+                  <select id="difficulty-select">
+                      <option value="12">Facile (12 cases vides)</option>
+                      <option value="18" selected>Moyen (18 cases vides)</option>
+                      <option value="24">Difficile (24 cases vides)</option>
+                  </select>
+                </div>
+                <button id="new-game">Nouveau Jeu</button>
+                <button id="print-btn">Imprimer la Grille</button>
+            </div>
+
+            <div id="animal-picker" class="animal-picker">
+                <h3>Choisis un animal :</h3>
+                <div class="picker-options"></div>
+            </div>
+        </main>
+
+        <footer class="no-print">
+            <p>Outil conçu pour l'ergothérapie et la psychomotricité.</p>
+        </footer>
+    </div>
+
+    <script src="src/symbols.js"></script>
+    <script src="src/sudoku.js"></script>
+    <script src="src/app.js"></script>
+</body>
+</html>

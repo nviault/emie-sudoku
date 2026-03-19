@@ -1,0 +1,168 @@
+:root {
+    --primary-color: #f0f4f8;
+    --border-color: #333;
+    --highlight-color: #e3f2fd;
+    --error-color: #ffcdd2;
+    --success-color: #c8e6c9;
+    --selected-color: #bbdefb;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--primary-color);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background-color: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    width: 100%;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #7f8c8d;
+    font-size: 1.1em;
+}
+
+.sudoku-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 0;
+    border: 3px solid var(--border-color);
+    aspect-ratio: 1/1;
+    margin: 0 auto 30px;
+    width: 100%;
+    max-width: 450px;
+}
+
+.cell {
+    border: 1px solid #999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    background-color: white;
+    position: relative;
+}
+
+.cell.fixed {
+    background-color: #f8f9fa;
+    cursor: default;
+}
+
+.cell.selected {
+    background-color: var(--selected-color);
+}
+
+/* 2x3 Blocks (2 rows, 3 columns) */
+/* Rows are 1-6, 7-12, 13-18, 19-24, 25-30, 31-36 */
+/* We need borders after Row 2 (6*2=12) and Row 4 (6*4=24) */
+.cell:nth-child(n+7):nth-child(-n+12),
+.cell:nth-child(n+19):nth-child(-n+24) {
+    border-bottom: 2px solid var(--border-color);
+}
+
+.cell:nth-child(3n) {
+    border-right: 2px solid var(--border-color);
+}
+
+.cell svg {
+    width: 80%;
+    height: 80%;
+}
+
+.controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.difficulty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 5px;
+    background-color: #3498db;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+.animal-picker {
+    text-align: center;
+}
+
+.picker-options {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.picker-option {
+    width: 60px;
+    height: 60px;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    padding: 5px;
+    background-color: #f0f0f0;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.picker-option:hover {
+    transform: scale(1.1);
+}
+
+.picker-option.active {
+    border-color: #3498db;
+    background-color: var(--selected-color);
+}
+
+.picker-option svg {
+    width: 100%;
+    height: 100%;
+}
+
+@media print {
+    .no-print, .controls, .animal-picker, .difficulty {
+        display: none !important;
+    }
+    .container {
+        box-shadow: none;
+        padding: 0;
+    }
+    body {
+        background: white;
+    }
+}
