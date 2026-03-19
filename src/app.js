@@ -1,6 +1,7 @@
 let currentPuzzle = [];
 let solvedGrid = [];
 let selectedAnimalId = null;
+let currentSymbols = [];
 
 const gridElement = document.getElementById('sudoku-grid');
 const pickerElement = document.querySelector('.picker-options');
@@ -9,7 +10,6 @@ const printBtn = document.getElementById('print-btn');
 const difficultySelect = document.getElementById('difficulty-select');
 
 function init() {
-    renderPicker();
     newGame();
 
     newGameBtn.addEventListener('click', () => {
@@ -21,9 +21,21 @@ function init() {
     });
 }
 
+function pickRandomSymbols() {
+    // Pick 6 random symbols from the pool of 20
+    const shuffled = [...symbolsPool].sort(() => 0.5 - Math.random());
+    currentSymbols = shuffled.slice(0, 6);
+    // Sort them by original ID to keep some consistency if desired, or just use as is
+    // Let's re-map their IDs for the Sudoku logic (1-6)
+    currentSymbols = currentSymbols.map((s, index) => ({
+        ...s,
+        logicId: index + 1
+    }));
+}
+
 function renderPicker() {
     pickerElement.innerHTML = '';
-    symbols.forEach(symbol => {
+    currentSymbols.forEach(symbol => {
         const option = document.createElement('div');
         option.classList.add('picker-option');
         option.innerHTML = symbol.svg;
@@ -31,7 +43,7 @@ function renderPicker() {
         option.addEventListener('click', () => {
             document.querySelectorAll('.picker-option').forEach(el => el.classList.remove('active'));
             option.classList.add('active');
-            selectedAnimalId = symbol.id;
+            selectedAnimalId = symbol.logicId;
         });
         pickerElement.appendChild(option);
     });
@@ -42,6 +54,8 @@ function renderPicker() {
 }
 
 function newGame() {
+    pickRandomSymbols();
+    renderPicker();
     const difficulty = parseInt(difficultySelect.value);
     solvedGrid = generateGrid();
     currentPuzzle = createPuzzle(solvedGrid, difficulty);
@@ -57,7 +71,7 @@ function renderGrid() {
             const value = currentPuzzle[r][c];
 
             if (value !== 0) {
-                const symbol = symbols.find(s => s.id === value);
+                const symbol = currentSymbols.find(s => s.logicId === value);
                 cell.innerHTML = symbol.svg;
                 cell.classList.add('fixed');
             } else {
@@ -71,7 +85,7 @@ function renderGrid() {
                         } else {
                             // Update value
                             currentPuzzle[r][c] = selectedAnimalId;
-                            const symbol = symbols.find(s => s.id === selectedAnimalId);
+                            const symbol = currentSymbols.find(s => s.logicId === selectedAnimalId);
                             cell.innerHTML = symbol.svg;
                         }
                         checkVictory();
@@ -96,7 +110,6 @@ function checkVictory() {
     }
 
     if (complete) {
-        // Simple verification - should follow the rules
         if (isGridCorrect(currentPuzzle)) {
             setTimeout(() => alert('Bravo ! Tu as complété le Sudoku !'), 100);
         }
@@ -104,7 +117,6 @@ function checkVictory() {
 }
 
 function isGridCorrect(grid) {
-    // Basic rule check
     for (let i = 0; i < 6; i++) {
         const row = new Set();
         const col = new Set();
@@ -115,7 +127,6 @@ function isGridCorrect(grid) {
             col.add(grid[j][i]);
         }
     }
-    // Block check (2x3)
     for (let rb = 0; rb < 3; rb++) {
         for (let cb = 0; cb < 2; cb++) {
             const block = new Set();
