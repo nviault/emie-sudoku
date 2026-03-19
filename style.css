@@ -5,41 +5,50 @@
     --error-color: #ffcdd2;
     --success-color: #c8e6c9;
     --selected-color: #bbdefb;
+    --accent-color: #3498db;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--primary-color);
     margin: 0;
-    padding: 20px;
+    padding: 10px;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     min-height: 100vh;
+    touch-action: manipulation;
 }
 
 .container {
     background-color: white;
-    padding: 30px;
+    padding: 15px;
     border-radius: 15px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    max-width: 600px;
     width: 100%;
+    max-width: 500px;
 }
 
 header {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 15px;
 }
 
 header h1 {
     color: #2c3e50;
-    margin-bottom: 10px;
+    margin: 0 0 5px;
+    font-size: 1.5rem;
 }
 
 header p {
     color: #7f8c8d;
-    font-size: 1.1em;
+    font-size: 0.9rem;
+    margin: 0;
 }
 
 .sudoku-grid {
@@ -49,13 +58,12 @@ header p {
     gap: 0;
     border: 3px solid var(--border-color);
     aspect-ratio: 1/1;
-    margin: 0 auto 30px;
+    margin: 0 auto 15px;
     width: 100%;
-    max-width: 450px;
 }
 
 .cell {
-    border: 1px solid #999;
+    border: 1px solid #ccc;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -65,7 +73,7 @@ header p {
 }
 
 .cell.fixed {
-    background-color: #f8f9fa;
+    background-color: #f0f0f0;
     cursor: default;
 }
 
@@ -74,8 +82,6 @@ header p {
 }
 
 /* 2x3 Blocks (2 rows, 3 columns) */
-/* Rows are 1-6, 7-12, 13-18, 19-24, 25-30, 31-36 */
-/* We need borders after Row 2 (6*2=12) and Row 4 (6*4=24) */
 .cell:nth-child(n+7):nth-child(-n+12),
 .cell:nth-child(n+19):nth-child(-n+24) {
     border-bottom: 2px solid var(--border-color);
@@ -86,67 +92,40 @@ header p {
 }
 
 .cell svg {
-    width: 80%;
-    height: 80%;
-}
-
-.controls {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    margin-bottom: 30px;
-}
-
-.difficulty {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-button {
-    padding: 10px 20px;
-    font-size: 1rem;
-    border: none;
-    border-radius: 5px;
-    background-color: #3498db;
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-button:hover {
-    background-color: #2980b9;
+    width: 85%;
+    height: 85%;
 }
 
 .animal-picker {
-    text-align: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 10px;
 }
 
 .picker-options {
     display: flex;
     gap: 10px;
-    justify-content: center;
-    margin-top: 15px;
+    justify-content: space-around;
+    flex-wrap: wrap;
 }
 
 .picker-option {
-    width: 60px;
-    height: 60px;
-    border: 2px solid transparent;
+    width: 50px;
+    height: 50px;
+    border: 3px solid transparent;
     border-radius: 50%;
     cursor: pointer;
     padding: 5px;
-    background-color: #f0f0f0;
-    transition: transform 0.2s, border-color 0.2s;
-}
-
-.picker-option:hover {
-    transform: scale(1.1);
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.1s, border-color 0.2s;
 }
 
 .picker-option.active {
-    border-color: #3498db;
+    border-color: var(--accent-color);
     background-color: var(--selected-color);
+    transform: scale(1.1);
 }
 
 .picker-option svg {
@@ -154,15 +133,60 @@ button:hover {
     height: 100%;
 }
 
-@media print {
-    .no-print, .controls, .animal-picker, .difficulty {
-        display: none !important;
-    }
+.controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+select, button {
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    border: none;
+}
+
+select {
+    background-color: #eee;
+    color: #333;
+    flex-grow: 1;
+}
+
+button {
+    background-color: var(--accent-color);
+    color: white;
+    cursor: pointer;
+    flex-grow: 1;
+    font-weight: bold;
+}
+
+button#print-btn {
+    background-color: #95a5a6;
+    display: none; /* Hide on small screens by default */
+}
+
+@media (min-width: 600px) {
     .container {
-        box-shadow: none;
-        padding: 0;
+        padding: 30px;
     }
-    body {
-        background: white;
-    }
+    header h1 { font-size: 2rem; }
+    header p { font-size: 1.1rem; }
+    .picker-option { width: 60px; height: 60px; }
+    button#print-btn { display: inline-block; }
+    body { align-items: center; padding: 20px; }
+}
+
+@media print {
+    .no-print { display: none !important; }
+    .container { box-shadow: none; padding: 0; }
+    body { background: white; padding: 0; }
+    .sudoku-grid { max-width: 500px; }
+}
+
+.desktop-only {
+    display: none;
+}
+@media (min-width: 600px) {
+    .desktop-only { display: block; }
 }
