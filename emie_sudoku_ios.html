@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sudoku Kawaii - Mobile</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Sudoku Kawaii">
+    <style>
+        :root {
+            --primary-color: #f2f2f7; /* iOS System Background */
+            --secondary-bg: #ffffff;
+            --border-color: #c6c6c8; /* iOS Separator */
+            --grid-border: #3a3a3c;
+            --highlight-color: #e5e5ea;
+            --selected-color: #007aff22;
+            --accent-color: #007aff; /* iOS Blue */
+            --text-color: #000000;
+            --secondary-text: #8e8e93;
+            --safe-area-bottom: env(safe-area-inset-bottom);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-color);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            min-height: 100dvh;
+            touch-action: manipulation;
+            color: var(--text-color);
+        }
+
+        .container {
+            background-color: var(--secondary-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 80px; /* Space for A2HS banner */
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-weight: 700;
+            margin: 0 0 5px;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--secondary-text);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .sudoku-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            gap: 0;
+            border: 2.5px solid var(--grid-border);
+            margin: 0 auto 20px;
+            width: 90vw;
+            height: 90vw;
+            max-width: 440px;
+            max-height: 440px;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: white;
+        }
+
+        .cell {
+            border: 0.5px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            background-color: white;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cell.fixed {
+            background-color: #f8f8f8;
+            cursor: default;
+        }
+
+        .cell.selected {
+            background-color: var(--selected-color);
+        }
+
+        /* 2x3 Blocks (2 rows, 3 columns) */
+        /* Thick borders for 2x3 blocks */
+        .cell:nth-child(6n+3) {
+            border-right: 3px solid var(--grid-border);
+        }
+        .cell:nth-child(n+7):nth-child(-n+12),
+        .cell:nth-child(n+19):nth-child(-n+24),
+        .cell:nth-child(n+31):nth-child(-n+36) {
+            border-bottom: 3px solid var(--grid-border);
+        }
+
+        /* Fix Safari SVG rendering issue */
+        .cell svg, .picker-option svg {
+            width: 85%;
+            height: 85%;
+            display: block;
+        }
+
+        .animal-picker {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f2f2f7;
+            border-radius: 16px;
+        }
+
+        .picker-options {
+            display: flex;
+            gap: 12px;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .picker-option {
+            width: 52px;
+            height: 52px;
+            border: 3px solid transparent;
+            border-radius: 14px;
+            cursor: pointer;
+            padding: 6px;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.1s ease, border-color 0.2s;
+        }
+
+        .picker-option.active {
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        select, button {
+            padding: 14px 18px;
+            font-size: 1rem;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+        }
+
+        select {
+            background-color: #e5e5ea;
+            color: var(--text-color);
+            flex-grow: 1;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 1em;
+            padding-right: 40px;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            flex-grow: 1;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        button:active {
+            opacity: 0.7;
+        }
+
+        button#print-btn {
+            background-color: #8e8e93;
+            display: none;
+        }
+
+        /* A2HS Banner */
+        #a2hs-banner {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 15px;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1000;
+            border: 1px solid rgba(0,0,0,0.05);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(150%); }
+            to { transform: translateY(0); }
+        }
+
+        .a2hs-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+
+        .a2hs-icon {
+            font-size: 24px;
+            background: #eee;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .a2hs-text b { display: block; margin-bottom: 2px; }
+
+        @media (min-width: 600px) {
+            .container { padding: 35px; }
+            header h1 { font-size: 2.2rem; }
+            header p { font-size: 1.1rem; }
+            .picker-option { width: 64px; height: 64px; }
+            button#print-btn { display: inline-block; }
+            body { align-items: center; padding: 20px; }
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            .container { box-shadow: none; padding: 0; }
+            body { background: white; padding: 0; }
+            .sudoku-grid { max-width: 500px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mobile-layout">
+        <header class="no-print">
+            <h1>Sudoku Kawaii</h1>
+            <p>1 de chaque par ligne, colonne et bloc !</p>
+            <a href="index.html" style="font-size: 0.8rem; color: var(--accent-color); text-decoration: none;">Retour à la version classique</a>
+        </header>
+
+        <main>
+            <div id="sudoku-grid" class="sudoku-grid"></div>
+
+            <div id="animal-picker" class="animal-picker">
+                <div class="picker-options"></div>
+            </div>
+
+            <div class="controls no-print">
+                <div class="difficulty">
+                  <select id="difficulty-select">
+                      <option value="12">Facile (12 vides)</option>
+                      <option value="18" selected>Moyen (18 vides)</option>
+                      <option value="24">Difficile (24 vides)</option>
+                  </select>
+                </div>
+                <button id="new-game">Nouveau</button>
+                <button id="print-btn">Imprimer</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- A2HS Banner for iOS -->
+    <div id="a2hs-banner" class="no-print">
+        <div class="a2hs-content">
+            <div class="a2hs-icon">📲</div>
+            <div class="a2hs-text">
+                <b>Installer l'application</b>
+                Appuyez sur <svg width="20" height="20" viewBox="0 0 50 50" style="display:inline; vertical-align:middle; margin: 0 2px;"><rect x="10" y="20" width="30" height="25" rx="3" fill="none" stroke="#007aff" stroke-width="4"/><path d="M25 5 L25 35 M15 15 L25 5 L35 15" fill="none" stroke="#007aff" stroke-width="4"/></svg> puis sur <b>Sur l'écran d'accueil</b>.
+            </div>
+            <button onclick="document.getElementById('a2hs-banner').style.display='none'" style="background:none; color:var(--accent-color); padding:5px; flex-grow:0; font-size:1.2rem;">✕</button>
+        </div>
+    </div>
+
+    <script>
+        // SYMBOLS POOL
+        const symbolsPool = [
+          { id: 1, name: 'Chat', color: '#FFB347', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#FFB347" /><path d="M20 30 L40 45 L15 50 Z" fill="#FFB347" /><path d="M80 30 L60 45 L85 50 Z" fill="#FFB347" /><circle cx="35" cy="50" r="5" fill="black" /><circle cx="65" cy="50" r="5" fill="black" /><path d="M45 65 Q50 70 55 65" stroke="black" fill="none" stroke-width="2" /></svg>` },
+          { id: 2, name: 'Chien', color: '#8B4513', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#D2B48C" /><ellipse cx="20" cy="40" rx="10" ry="20" fill="#8B4513" /><ellipse cx="80" cy="40" rx="10" ry="20" fill="#8B4513" /><circle cx="35" cy="50" r="5" fill="black" /><circle cx="65" cy="50" r="5" fill="black" /><ellipse cx="50" cy="62" rx="6" ry="4" fill="black" /></svg>` },
+          { id: 3, name: 'Lapin', color: '#FFC0CB', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="60" r="35" fill="white" stroke="#FFC0CB" stroke-width="2" /><ellipse cx="35" cy="25" rx="8" ry="25" fill="#FFC0CB" /><ellipse cx="65" cy="25" rx="8" ry="25" fill="#FFC0CB" /><circle cx="35" cy="55" r="4" fill="black" /><circle cx="65" cy="55" r="4" fill="black" /><circle cx="50" cy="65" r="3" fill="#FF69B4" /></svg>` },
+          { id: 4, name: 'Panda', color: '#000000', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="white" stroke="black" stroke-width="2" /><circle cx="20" cy="30" r="12" fill="black" /><circle cx="80" cy="30" r="12" fill="black" /><ellipse cx="35" cy="50" rx="10" ry="12" fill="black" /><ellipse cx="65" cy="50" rx="10" ry="12" fill="black" /><circle cx="50" cy="65" r="4" fill="black" /></svg>` },
+          { id: 5, name: 'Ours', color: '#A52A2A', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#A52A2A" /><circle cx="20" cy="30" r="12" fill="#A52A2A" /><circle cx="80" cy="30" r="12" fill="#A52A2A" /><circle cx="35" cy="50" r="5" fill="black" /><circle cx="65" cy="50" r="5" fill="black" /><ellipse cx="50" cy="65" rx="12" ry="10" fill="#DEB887" /><circle cx="50" cy="62" r="4" fill="black" /></svg>` },
+          { id: 6, name: 'Grenouille', color: '#32CD32', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="60" rx="45" ry="35" fill="#32CD32" /><circle cx="30" cy="35" r="15" fill="#32CD32" /><circle cx="70" cy="35" r="15" fill="#32CD32" /><circle cx="30" cy="35" r="8" fill="white" /><circle cx="70" cy="35" r="8" fill="white" /><circle cx="30" cy="35" r="4" fill="black" /><circle cx="70" cy="35" r="4" fill="black" /><path d="M30 70 Q50 85 70 70" stroke="black" fill="none" stroke-width="3" /></svg>` },
+          { id: 7, name: 'Cochon', color: '#FFB6C1', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#FFB6C1" /><circle cx="35" cy="50" r="4" fill="black" /><circle cx="65" cy="50" r="4" fill="black" /><ellipse cx="50" cy="65" rx="12" ry="8" fill="#FF69B4" /><circle cx="45" cy="65" r="2" fill="black" /><circle cx="55" cy="65" r="2" fill="black" /></svg>` },
+          { id: 8, name: 'Vache', color: '#FFFFFF', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="white" stroke="#333" stroke-width="2" /><path d="M20 35 Q10 25 20 15 Z" fill="#333" /><circle cx="75" cy="40" r="10" fill="#333" /><circle cx="35" cy="50" r="4" fill="black" /><circle cx="65" cy="50" r="4" fill="black" /><ellipse cx="50" cy="70" rx="20" ry="12" fill="#FFC0CB" /><circle cx="42" cy="70" r="2" fill="black" /><circle cx="58" cy="70" r="2" fill="black" /></svg>` },
+          { id: 9, name: 'Lion', color: '#FFD700', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="#FF8C00" /><circle cx="50" cy="55" r="35" fill="#FFD700" /><circle cx="35" cy="50" r="4" fill="black" /><circle cx="65" cy="50" r="4" fill="black" /><ellipse cx="50" cy="65" rx="8" ry="6" fill="black" /><path d="M40 75 Q50 80 60 75" stroke="black" fill="none" stroke-width="2" /></svg>` },
+          { id: 10, name: 'Singe', color: '#8B4513', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#8B4513" /><circle cx="15" cy="45" r="10" fill="#8B4513" /><circle cx="85" cy="45" r="10" fill="#8B4513" /><ellipse cx="50" cy="60" rx="30" ry="25" fill="#DEB887" /><circle cx="38" cy="50" r="4" fill="black" /><circle cx="62" cy="50" r="4" fill="black" /><path d="M40 70 Q50 78 60 70" stroke="black" fill="none" stroke-width="2" /></svg>` },
+          { id: 11, name: 'Renard', color: '#FF4500', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><path d="M10 20 L40 40 L10 60 Z" fill="#FF4500" /><path d="M90 20 L60 40 L90 60 Z" fill="#FF4500" /><circle cx="50" cy="55" r="40" fill="#FF4500" /><path d="M50 95 L20 65 L80 65 Z" fill="white" /><circle cx="35" cy="55" r="4" fill="black" /><circle cx="65" cy="55" r="4" fill="black" /><circle cx="50" cy="85" r="5" fill="black" /></svg>` },
+          { id: 12, name: 'Koala', color: '#A9A9A9', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="40" r="15" fill="#A9A9A9" /><circle cx="80" cy="40" r="15" fill="#A9A9A9" /><circle cx="50" cy="55" r="38" fill="#A9A9A9" /><circle cx="35" cy="50" r="4" fill="black" /><circle cx="65" cy="50" r="4" fill="black" /><ellipse cx="50" cy="65" rx="8" ry="12" fill="black" /></svg>` },
+          { id: 13, name: 'Poule', color: '#FFFFFF', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="white" stroke="#DDD" stroke-width="1" /><path d="M40 20 Q50 10 60 20" stroke="red" stroke-width="8" fill="none" /><circle cx="35" cy="50" r="4" fill="black" /><circle cx="65" cy="50" r="4" fill="black" /><path d="M45 65 L55 65 L50 75 Z" fill="orange" /></svg>` },
+          { id: 14, name: 'Hibou', color: '#8B4513', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#8B4513" /><circle cx="35" cy="45" r="12" fill="white" /><circle cx="65" cy="45" r="12" fill="white" /><circle cx="35" cy="45" r="5" fill="black" /><circle cx="65" cy="45" r="5" fill="black" /><path d="M45 60 L55 60 L50 70 Z" fill="orange" /></svg>` },
+          { id: 15, name: 'Pingouin', color: '#000000', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="black" /><ellipse cx="50" cy="60" rx="25" ry="30" fill="white" /><circle cx="38" cy="45" r="4" fill="black" /><circle cx="62" cy="45" r="4" fill="black" /><path d="M45 55 L55 55 L50 65 Z" fill="orange" /></svg>` },
+          { id: 16, name: 'Souris', color: '#D3D3D3', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="25" cy="30" r="15" fill="#D3D3D3" /><circle cx="75" cy="30" r="15" fill="#D3D3D3" /><circle cx="50" cy="60" r="35" fill="#D3D3D3" /><circle cx="38" cy="55" r="3" fill="black" /><circle cx="62" cy="55" r="3" fill="black" /><circle cx="50" cy="70" r="4" fill="#FFB6C1" /></svg>` },
+          { id: 17, name: 'Éléphant', color: '#B0C4DE', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="50" r="20" fill="#B0C4DE" /><circle cx="85" cy="50" r="20" fill="#B0C4DE" /><circle cx="50" cy="55" r="38" fill="#B0C4DE" /><circle cx="35" cy="50" r="4" fill="black" /><circle cx="65" cy="50" r="4" fill="black" /><rect x="45" cy="65" width="10" height="20" rx="5" fill="#B0C4DE" /></svg>` },
+          { id: 18, name: 'Tigre', color: '#FF8C00', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#FF8C00" /><path d="M20 40 L35 45 M80 40 L65 45 M40 25 L50 35 L60 25" stroke="black" stroke-width="3" /><circle cx="35" cy="55" r="4" fill="black" /><circle cx="65" cy="55" r="4" fill="black" /><ellipse cx="50" cy="70" rx="10" ry="6" fill="white" /><circle cx="50" cy="68" r="3" fill="black" /></svg>` },
+          { id: 19, name: 'Mouton', color: '#FFFFFF', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="30" cy="40" r="12" fill="white" /><circle cx="70" cy="40" r="12" fill="white" /><circle cx="50" cy="30" r="15" fill="white" /><circle cx="50" cy="60" r="35" fill="white" /><ellipse cx="50" cy="55" rx="20" ry="18" fill="#FFE4E1" /><circle cx="42" cy="52" r="3" fill="black" /><circle cx="58" cy="52" r="3" fill="black" /></svg>` },
+          { id: 20, name: 'Girafe', color: '#FFD700', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="55" r="40" fill="#FFD700" /><circle cx="30" cy="40" r="8" fill="#8B4513" opacity="0.6" /><circle cx="70" cy="50" r="10" fill="#8B4513" opacity="0.6" /><circle cx="35" cy="55" r="4" fill="black" /><circle cx="65" cy="55" r="4" fill="black" /><ellipse cx="50" cy="75" rx="15" ry="10" fill="#FFF8DC" /></svg>` }
+        ];
+
+        // SUDOKU LOGIC
+        function generateGrid() {
+          const grid = Array.from({ length: 6 }, () => Array(6).fill(0));
+          function isValid(row, col, num) {
+            for (let x = 0; x < 6; x++) if (grid[row][x] === num) return false;
+            for (let x = 0; x < 6; x++) if (grid[x][col] === num) return false;
+            const startRow = Math.floor(row / 2) * 2;
+            const startCol = Math.floor(col / 3) * 3;
+            for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) if (grid[startRow + i][startCol + j] === num) return false;
+            return true;
+          }
+          function solve() {
+            for (let row = 0; row < 6; row++) {
+              for (let col = 0; col < 6; col++) {
+                if (grid[row][col] === 0) {
+                  const nums = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5);
+                  for (let num of nums) {
+                    if (isValid(row, col, num)) {
+                      grid[row][col] = num;
+                      if (solve()) return true;
+                      grid[row][col] = 0;
+                    }
+                  }
+                  return false;
+                }
+              }
+            }
+            return true;
+          }
+          solve();
+          return grid;
+        }
+
+        function createPuzzle(grid, holes = 18) {
+          const puzzle = grid.map(row => [...row]);
+          let removed = 0;
+          while (removed < holes) {
+            const row = Math.floor(Math.random() * 6);
+            const col = Math.floor(Math.random() * 6);
+            if (puzzle[row][col] !== 0) {
+              puzzle[row][col] = 0;
+              removed++;
+            }
+          }
+          return puzzle;
+        }
+
+        // APP CONTROLLER
+        let currentPuzzle = [];
+        let solvedGrid = [];
+        let selectedAnimalId = null;
+        let currentSymbols = [];
+
+        const gridElement = document.getElementById('sudoku-grid');
+        const pickerElement = document.querySelector('.picker-options');
+        const newGameBtn = document.getElementById('new-game');
+        const printBtn = document.getElementById('print-btn');
+        const difficultySelect = document.getElementById('difficulty-select');
+
+        function init() {
+            newGame();
+            newGameBtn.addEventListener('click', newGame);
+            printBtn.addEventListener('click', () => window.print());
+            showInstallPromotion();
+        }
+
+        function showInstallPromotion() {
+            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isStandalone = window.navigator.standalone === true;
+            if (isIos && !isStandalone) {
+                document.getElementById('a2hs-banner').style.display = 'block';
+            }
+        }
+
+        function pickRandomSymbols() {
+            const shuffled = [...symbolsPool].sort(() => 0.5 - Math.random());
+            currentSymbols = shuffled.slice(0, 6).map((s, index) => ({ ...s, logicId: index + 1 }));
+        }
+
+        function renderPicker() {
+            pickerElement.innerHTML = '';
+            currentSymbols.forEach(symbol => {
+                const option = document.createElement('div');
+                option.classList.add('picker-option');
+                option.innerHTML = symbol.svg;
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.picker-option').forEach(el => el.classList.remove('active'));
+                    option.classList.add('active');
+                    selectedAnimalId = symbol.logicId;
+                });
+                pickerElement.appendChild(option);
+            });
+            if (pickerElement.firstChild) pickerElement.firstChild.click();
+        }
+
+        function newGame() {
+            pickRandomSymbols();
+            renderPicker();
+            solvedGrid = generateGrid();
+            currentPuzzle = createPuzzle(solvedGrid, parseInt(difficultySelect.value));
+            renderGrid();
+        }
+
+        function renderGrid() {
+            gridElement.innerHTML = '';
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 6; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    const value = currentPuzzle[r][c];
+                    if (value !== 0) {
+                        cell.innerHTML = currentSymbols.find(s => s.logicId === value).svg;
+                        cell.classList.add('fixed');
+                    } else {
+                        cell.addEventListener('click', () => {
+                            if (selectedAnimalId) {
+                                if (currentPuzzle[r][c] === selectedAnimalId) {
+                                    currentPuzzle[r][c] = 0;
+                                    cell.innerHTML = '';
+                                } else {
+                                    currentPuzzle[r][c] = selectedAnimalId;
+                                    cell.innerHTML = currentSymbols.find(s => s.logicId === selectedAnimalId).svg;
+                                }
+                                checkVictory();
+                            }
+                        });
+                    }
+                    gridElement.appendChild(cell);
+                }
+            }
+        }
+
+        function checkVictory() {
+            let complete = true;
+            for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) if (currentPuzzle[r][c] === 0) complete = false;
+            if (complete && isGridCorrect(currentPuzzle)) setTimeout(() => alert('Bravo !'), 100);
+        }
+
+        function isGridCorrect(grid) {
+            // Check rows and columns
+            for (let i = 0; i < 6; i++) {
+                const row = new Set(), col = new Set();
+                for (let j = 0; j < 6; j++) {
+                    if (grid[i][j] === 0 || row.has(grid[i][j])) return false;
+                    row.add(grid[i][j]);
+                    if (grid[j][i] === 0 || col.has(grid[j][i])) return false;
+                    col.add(grid[j][i]);
+                }
+            }
+            // Check 2x3 blocks
+            for (let rb = 0; rb < 3; rb++) {
+                for (let cb = 0; cb < 2; cb++) {
+                    const block = new Set();
+                    for (let i = 0; i < 2; i++) {
+                        for (let j = 0; j < 3; j++) {
+                            const val = grid[rb * 2 + i][cb * 3 + j];
+                            if (val === 0 || block.has(val)) return false;
+                            block.add(val);
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        init();
+    </script>
+</body>
+</html>
